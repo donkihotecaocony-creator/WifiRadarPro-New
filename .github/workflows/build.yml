@@ -33,18 +33,29 @@ jobs:
           echo "Checking project files..."
           find source -maxdepth 3 -name "build.gradle" -o -name "settings.gradle"
 
-      - name: Fix AndroidX dependency
+      - name: Locate Android project
         run: |
-          sed -i "/dependencies {/a\\    implementation 'androidx.core:core-ktx:1.15.0'" source/app/build.gradle
+          echo "Searching for app/build.gradle..."
+          find source -type f \( -name "build.gradle" -o -name "build.gradle.kts" \)
+          APP_GRADLE=$(find source -type f -path "*/app/build.gradle" -print -quit)
+          if [ -z "$APP_GRADLE" ]; then
+            echo "ERROR: Cannot find app/build.gradle"
+            find source -maxdepth 5 -type f
+            exit 1
+          fi
+          PROJECT_DIR="${APP_GRADLE%/app/build.gradle}"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          sed -i "/dependencies {/a\\    implementation 'androidx.core:core-ktx:1.15.0'" "$APP_GRADLE"
 
       - name: Build APK
         run: |
-          cd source
+          cd "$PROJECT_DIR"
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: WiFiRadarPro-APK
-          path: source/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
