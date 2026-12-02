@@ -26,7 +26,7 @@ jobs:
       - name: Extract source
         run: |
           mkdir -p source
-          unzip -o WifiRadarPro-New-Source.zip -d source
+          unzip -o WifiRadarPro-New-Source.zip11 -d source
 
       - name: Check source structure
         run: |
