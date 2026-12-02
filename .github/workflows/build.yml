@@ -28,7 +28,14 @@ jobs:
           mkdir -p source
           unzip -o WifiRadarPro-New-Source.zip -d source
 
+      - name: Fix AndroidX dependency
+        run: |
+          sed -i "/dependencies {/a\\    implementation 'androidx.core:core-ktx:1.15.0'" source/app/build.gradle
+
       - name: Build APK
+        run: |
+          cd source
+          gradle assembleDebugame: Build APK
         run: |
           cd source
           gradle assembleDebug
